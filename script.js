@@ -29,7 +29,7 @@ function createScene() {
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Мягкие тени
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.physicallyCorrectLights = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1;
@@ -44,8 +44,6 @@ function setupLighting() {
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
     directionalLight.position.set(10, 20, 15);
     directionalLight.castShadow = true;
-    
-    // Настройка качества теней
     directionalLight.shadow.mapSize.width = 2048;
     directionalLight.shadow.mapSize.height = 2048;
     directionalLight.shadow.camera.near = 0.5;
@@ -54,14 +52,11 @@ function setupLighting() {
     directionalLight.shadow.camera.right = 20;
     directionalLight.shadow.camera.top = 20;
     directionalLight.shadow.camera.bottom = -20;
-    
-    // Уменьшение размытия теней для большей четкости
     directionalLight.shadow.radius = 2;
     directionalLight.shadow.bias = -0.0001;
     
     scene.add(directionalLight);
     
-    // Добавляем дополнительный свет для лучшего освещения
     const fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
     fillLight.position.set(-5, 5, -5);
     scene.add(fillLight);
@@ -80,16 +75,13 @@ function loadModel() {
                 function(gltf) {
                     const model = gltf.scene;
                     
-                    // Рекурсивно настраиваем тени для всех мешей
                     model.traverse(function(node) {
                         if (node.isMesh) {
-                            // Включаем отбрасывание и получение теней
+                            
                             node.castShadow = true;
                             node.receiveShadow = true;
                             
-                            // Улучшаем материалы для лучшего отображения теней
                             if (node.material) {
-                                // Если материал массив
                                 if (Array.isArray(node.material)) {
                                     node.material.forEach(material => {
                                         enhanceMaterialForShadows(material);
@@ -105,7 +97,6 @@ function loadModel() {
                     modelLoaded = true;
                     console.log('Model loaded successfully:', path);
                     
-                    // Оптимизируем сцену после загрузки
                     optimizeSceneForShadows();
                 },
                 undefined,
@@ -123,12 +114,10 @@ function loadModel() {
     }, 1000);
 }
 
-// Функция для улучшения материалов для теней
 function enhanceMaterialForShadows(material) {
     material.flatShading = false;
     material.needsUpdate = true;
     
-    // Для MeshBasicMaterial заменяем на MeshStandardMaterial для лучших теней
     if (material.isMeshBasicMaterial) {
         const newMaterial = new THREE.MeshStandardMaterial({
             color: material.color,
@@ -142,11 +131,9 @@ function enhanceMaterialForShadows(material) {
     return material;
 }
 
-// Функция для оптимизации сцены для теней
 function optimizeSceneForShadows() {
     scene.traverse(function(node) {
         if (node.isMesh) {
-            // Убеждаемся, что геометрия вычислена
             if (node.geometry) {
                 node.geometry.computeVertexNormals();
             }
@@ -154,7 +141,6 @@ function optimizeSceneForShadows() {
     });
 }
     
-    // Если модель не найдена, создаем простую тестовую сцену
     setTimeout(() => {
         if (!modelLoaded) {
             createTestScene();
@@ -162,7 +148,6 @@ function optimizeSceneForShadows() {
     }, 1000);
 
 function createTestScene() {
-    // Создаем простую комнату для демонстрации
     const roomGeometry = new THREE.BoxGeometry(20, 10, 20);
     const roomMaterial = new THREE.MeshPhongMaterial({ 
         color: 0x444444,
@@ -173,7 +158,6 @@ function createTestScene() {
     const room = new THREE.Mesh(roomGeometry, roomMaterial);
     scene.add(room);
     
-    // Добавляем несколько объектов
     const cube = new THREE.Mesh(
         new THREE.BoxGeometry(2, 2, 2),
         new THREE.MeshPhongMaterial({ color: 0xff0000 })
@@ -209,11 +193,9 @@ function setupControls() {
 }
 
 function setupEventListeners() {
-    // Управление клавишами
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
     
-    // Ресайз окна
     window.addEventListener('resize', onWindowResize);
 }
 
